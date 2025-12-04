@@ -1,0 +1,29 @@
+# enabled: true
+name: Restrict PR Branches
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  enforce-branch-rules:
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - name: Check PR Source Branch
+        run: |
+          TARGET_BRANCH="${{ github.event.pull_request.base.ref }}"
+          SOURCE_BRANCH="${{ github.event.pull_request.head.ref }}"
+
+          echo "🔎 Target branch: $TARGET_BRANCH"
+          echo "🔎 Source branch: $SOURCE_BRANCH"
+          
+          if [[ ! $SOURCE_BRANCH =~ ^(release|feature|hotfix|develop|bugfix)/.* ]]; then
+              echo "❌ PRs to main can only come from release, feature, hotfix, or develop!"
+              exit 1
+          fi
+
+        
+
+          echo "✅ Branch rules passed!"

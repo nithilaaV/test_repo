@@ -1,0 +1,106 @@
+name: Deploy DAB to Production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  changed-files:
+    name: Get changed dtbrs- directories
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.changed-files.outputs.all_changed_files }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Get changed files
+        id: changed-files
+        uses: tj-actions/changed-files@ed68ef82c095e0d48ec87eccea555d944a631a4c
+        with:
+          matrix: true
+          dir_names: true
+          dir_names_exclude_current_dir: true
+          dir_names_max_depth: 3
+          files: |
+            dtbrs-*/**
+
+      - name: List all changed files
+        run: echo '${{ steps.changed-files.outputs.all_changed_files }}'
+
+  run-tests:
+    runs-on: ubuntu-latest
+    needs: changed-files
+    if: ${{ needs.changed-files.outputs.matrix != '[]' }}
+    strategy:
+      matrix: 
+        files: ${{ fromJSON(needs.changed-files.outputs.matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4 
+
+      - name: Run tests
+        uses: ./.github/actions/run_tests
+        with:
+          service_account_package_token: ${{ secrets.SERVICE_ACCOUNT_PACKAGE_TOKEN }}
+          dab_path: ${{ matrix.files }}
+
+  deploy-dabs:
+    name: Deploy DABs to production for changed dtbrs- directories
+    runs-on: codebuild-github-actions-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    needs: changed-files
+    environment: production
+    if: ${{ needs.changed-files.outputs.matrix != '[]' }}
+    strategy:
+      matrix: 
+        files: ${{ fromJSON(needs.changed-files.outputs.matrix) }}
+      max-parallel: 1
+      fail-fast: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4 
+
+      - name: Deploy DAB to production
+        uses: ./.github/actions/deploy_dab
+        env:
+          ENV: production
+          BUNDLE_VAR_GIT_BRANCH: main
+          BUNDLE_VAR_PAUSE_STATUS: UNPAUSED
+        with:
+          DAB_PATH: ${{ matrix.files }}
+          DATABRICKS_HOST: ${{ secrets.AWS_PROD_DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.AWS_DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.AWS_DATABRICKS_CLIENT_SECRET }}
+  
+  pause-dabs:
+    name: Pause DABs deployed to development
+    runs-on: codebuild-github-actions-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    needs: 
+      - changed-files
+      - deploy-dabs
+    environment: development
+    if: ${{ needs.changed-files.outputs.matrix != '[]' }}
+    strategy:
+      matrix: 
+        files: ${{ fromJSON(needs.changed-files.outputs.matrix) }}
+      max-parallel: 1
+      fail-fast: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4 
+      
+      - name: Deploy DAB
+        uses: ./.github/actions/deploy_dab
+        env:
+          ENV: development
+          BUNDLE_VAR_GIT_BRANCH: ${{ github.ref_name }} 
+          BUNDLE_VAR_PAUSE_STATUS: UNPAUSED
+        with:
+          DAB_PATH: ${{ matrix.files }}
+          DATABRICKS_HOST: ${{ secrets.AWS_DEV_DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.AWS_DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.AWS_DATABRICKS_CLIENT_SECRET }}
+          
+        
+

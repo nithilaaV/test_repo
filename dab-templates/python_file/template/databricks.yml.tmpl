@@ -1,0 +1,67 @@
+# Databricks asset bundle definition for {{.project_name}}.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: {{.project_name}}
+  uuid: {{bundle_uuid}}
+
+variables:
+  GIT_BRANCH:
+    type: string
+    description: "The source Git branch for the deployment"
+  PAUSE_STATUS:
+    type: string
+    description: "PAUSED or UNPAUSED"
+  task_1_parameters:
+    type: complex
+    default: None
+  {{- if ne .task_2_name "__unset__"}}
+  task_2_parameters:
+    type: complex
+    default: None
+  {{- end}}
+  {{- if ne .task_3_name "__unset__"}}
+  task_3_parameters:
+    type: complex
+    default: None
+  {{- end}}
+
+include:
+  - databricks_dab_resources/*.yml
+
+sync:
+  paths:
+    - databricks_scripts/
+
+targets:
+  development:
+    mode: development
+    default: true
+    workspace:
+      host: {{workspace_host}}
+    permissions:
+      - user_name: {{.user_name}}
+        level: CAN_MANAGE
+      - group_name: Databricks AWS - Zeb Admins
+        level: CAN_MANAGE
+      - group_name: Databricks AWS - Zeb Users
+        level: CAN_VIEW
+      - group_name: Databricks AWS - Users
+        level: CAN_VIEW
+      - group_name: Databricks AWS - Admins
+        level: CAN_VIEW
+
+  production:
+    mode: production
+    workspace:
+      host: {{workspace_host}}
+    permissions:
+      - user_name: {{.user_name}}
+        level: CAN_MANAGE
+      - group_name: Databricks AWS - Zeb Admins
+        level: CAN_MANAGE
+      - group_name: Databricks AWS - Zeb Users
+        level: CAN_VIEW
+      - group_name: Databricks AWS - Users
+        level: CAN_VIEW
+      - group_name: Databricks AWS - Admins
+        level: CAN_VIEW

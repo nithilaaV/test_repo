@@ -1,0 +1,13 @@
+{
+    "project_name"          : "CashApps_Data_Ingestion",
+    "job_name"              : "PL_Test",
+    "user_name"             : "gowtham.saravana@bwell.com",
+    "quartz_cron_expression": "0 30 8 * * ?",
+    "task_1_name"           : "Test",
+    "notebook_1_name"       : "nb_init_extraction",
+    "dab_path"              : "dtbrs-cashapps/databricks_scripts",
+    "job_cluster_key"       : "cashapps_job_cluster",
+    "spark_version"         : "16.4.x-scala2.12",
+    "timezone_id"           : "IST",
+    "node_type_id"          : "Standard_D4ds_v5"
+}

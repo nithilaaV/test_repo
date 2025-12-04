@@ -1,0 +1,58 @@
+# Databricks asset bundle definition for CashApps_Data_Ingestion.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: CashApps_Data_Ingestion
+  uuid: 2917f599-d916-40e8-be2f-84e925bbe0c9
+
+variables:
+  GIT_BRANCH:
+    type: string
+    description: "The source Git branch for the deployment"
+  PAUSE_STATUS:
+    type: string
+    description: "PAUSED or UNPAUSED"
+  task_1_parameters:
+    type: complex
+    default: None
+
+include:
+  - databricks_dab_resources/*.yml
+
+sync:
+  paths:
+    - databricks_scripts/
+    - ../utils/
+
+targets:
+  development:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-c73ed9f3-a15d.cloud.databricks.com
+    permissions:
+      - user_name: gowtham.saravana@bwell.com
+        level: CAN_MANAGE
+      - group_name: Databricks AWS - Zeb Admins
+        level: CAN_MANAGE
+      - group_name: Databricks AWS - Zeb Users
+        level: CAN_VIEW
+      - group_name: Databricks AWS - Users
+        level: CAN_VIEW
+      - group_name: Databricks AWS - Admins
+        level: CAN_VIEW
+
+  production:
+    mode: production
+    workspace:
+      host: https://dbc-c73ed9f3-a15d.cloud.databricks.com
+    permissions:
+      - user_name: gowtham.saravana@bwell.com
+        level: CAN_MANAGE
+      - group_name: Databricks AWS - Zeb Admins
+        level: CAN_MANAGE
+      - group_name: Databricks AWS - Zeb Users
+        level: CAN_VIEW
+      - group_name: Databricks AWS - Users
+        level: CAN_VIEW
+      - group_name: Databricks AWS - Admins
+        level: CAN_VIEW

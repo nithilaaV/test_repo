@@ -1,0 +1,90 @@
+{
+    "welcome_message": "\nSimple DAB Template For Python Files\n",
+    "properties": {
+        "project_name": {
+            "type": "string",
+            "default": "my_project",
+            "description": "Please provide the following details to tailor the template to your preferences.\n\nUnique name for this project",
+            "order": 1,
+            "pattern": "^[A-Za-z0-9_]+$",
+            "pattern_match_failure_message": "Name may consist of letters, numbers, and underscores."
+        },
+        "job_name": {
+            "type": "string",
+            "description": "Name of job",
+            "maxLength": 4096,
+            "order": 2
+        },
+        "user_name": {
+            "type": "string",
+            "description": "email of user to send notifications",
+            "order": 3
+        },
+        "quartz_cron_expression": {
+            "type": "string",
+            "description": "Cron expression using Quartz syntax that describes the schedule for a job.",
+            "order": 4
+        },
+        "job_cluster_key": {
+            "type": "string",
+            "description": "Cluster ID for the tasks in the job",
+            "order": 5
+        },
+        "dab_path": {
+            "type":"string",
+            "description": "Path to dab folder from root of repo. Example: dtbrs-*/new_dab",
+            "order": 6
+        },
+        "task_1_name": {
+            "type": "string",
+            "description": "Name of task 1",
+            "pattern": "^[\\w\\-_]+$",
+            "minLength": 1,
+            "maxLength": 100,
+            "order": 7
+        },
+        "task_2_name": {
+            "type": "string",
+            "description": "Name of task 2",
+            "pattern": "^[\\w\\-_]+$",
+            "minLength": 1,
+            "maxLength": 100,
+            "order": 8,
+            "default": "__unset__",
+            "skip_prompt_if": {
+                "const": "__unset__"
+            }
+        },
+        "task_3_name": {
+            "type": "string",
+            "description": "Name of task 3",
+            "pattern": "^[\\w\\-_]+$",
+            "minLength": 1,
+            "maxLength": 100,
+            "order": 9,
+            "default": "__unset__",
+            "skip_prompt_if": {
+                "const": "__unset__"
+            }
+        },
+        "timezone_id": {
+            "type": "string",
+            "description": "timezone of the workflow",
+            "maxLength": 100,
+            "order": 10
+        },
+        "spark_version": {
+            "type": "string",
+            "description": "spark version",
+            "maxLength": 100,
+            "order": 11
+        },
+        "node_type_id": {
+            "type": "string",
+            "description": "node type id",
+            "maxLength": 100,
+            "order": 12
+        }
+    },
+    "success_message": "Workspace to use (auto-detected, edit in '{{.project_name}}/databricks.yml'): {{workspace_host}}\n\n✨ Your new project has been created in the '{{.project_name}}_dab' directory!\n\nPlease refer to the README.md file for \"getting started\" instructions.\nSee also the documentation at https://docs.databricks.com/dev-tools/bundles/index.html."
+}

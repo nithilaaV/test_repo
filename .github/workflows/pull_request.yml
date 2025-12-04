@@ -1,0 +1,55 @@
+name: Pull Request
+permissions:
+  id-token: write
+  contents: read
+on:
+  pull_request:
+    branches:
+      - '*'         # matches every branch that doesn't contain a '/'
+      - '*/*'       # matches every branch containing a single '/'
+      - '**'        # matches every branch
+      - "!main"
+
+jobs:
+  changed-files:
+    name: Get changed files
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.changed-files.outputs.all_changed_files }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Get changed files
+        id: changed-files
+        uses: tj-actions/changed-files@ed68ef82c095e0d48ec87eccea555d944a631a4c
+        with:
+          matrix: true
+          dir_names: true
+          dir_names_exclude_current_dir: true
+          dir_names_max_depth: 2
+          files: |
+            dtbrs-*/**
+      - name: List all changed files
+        run: echo '${{ steps.changed-files.outputs.all_changed_files }}'
+
+  run-tests:
+    runs-on: ubuntu-latest
+    needs: changed-files
+    if: ${{ needs.changed-files.outputs.matrix != '[]' }}
+    strategy:
+      matrix: 
+        files: ${{ fromJSON(needs.changed-files.outputs.matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - uses: ./.github/actions/run_tests
+        with:
+          mlops_az_devops_package_token: ${{ secrets.MLOPS_AZ_DEVOPS_PACKAGE_TOKEN }}
+
+  sonar-scan:
+    runs-on: ubuntu-latest
+    needs: run-tests
+    steps:
+      - uses: cipher-mining/data-workflows/actions/sonar_scan@main
+        with:
+          sonar_token: ${{ secrets.SONAR_TOKEN }}

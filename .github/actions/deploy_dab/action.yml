@@ -1,0 +1,40 @@
+name: 'Deploy  DAB'
+description: 'Action that deploys a Databricks Asset Bundle.'
+
+inputs:
+  DAB_PATH:
+    description: The path to the DAB in the repo. 
+    required: true
+  DATABRICKS_CLIENT_ID:
+    description: Databricks client ID
+    required: true
+  DATABRICKS_CLIENT_SECRET:
+    description: Databricks client secret
+    required: true
+  DATABRICKS_HOST:
+    description: Databricks host URL
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install Databricks CLI
+      uses: databricks/setup-cli@main
+
+    - name: Validate & Deploy DAB
+      shell: bash
+      run: |
+        echo "Deployment branch: $BUNDLE_VAR_GIT_BRANCH"
+        echo "DAB pause_status: $BUNDLE_VAR_PAUSE_STATUS"
+        echo "Deploying DAB contained within ${{ inputs.DAB_PATH }}"
+        cd ${{ inputs.DAB_PATH }}
+        databricks bundle validate
+        databricks bundle deploy \
+          --target $ENV \
+          --var "GIT_BRANCH=$BUNDLE_VAR_GIT_BRANCH" \
+          --var "PAUSE_STATUS=$BUNDLE_VAR_PAUSE_STATUS"
+
+      env:
+        DATABRICKS_HOST: ${{ inputs.DATABRICKS_HOST }}
+        DATABRICKS_CLIENT_ID: ${{ inputs.DATABRICKS_CLIENT_ID }}
+        DATABRICKS_CLIENT_SECRET: ${{ inputs.DATABRICKS_CLIENT_SECRET }}

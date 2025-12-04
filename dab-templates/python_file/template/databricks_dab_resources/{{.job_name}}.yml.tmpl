@@ -1,0 +1,90 @@
+resources:
+  jobs:
+    {{.job_name}}:
+      name: {{.job_name}}
+      email_notifications:
+        on_failure:
+          - {{.user_name}}
+
+      git_source:
+        git_provider: gitHub
+        git_url: https://github.com/nithilaa.v/test_repo
+        git_branch: ${{"{"}}var.GIT_BRANCH{{"}"}}
+
+      {{- if .quartz_cron_expression }}
+      schedule:
+        quartz_cron_expression: "{{.quartz_cron_expression}}"
+        timezone_id: {{.timezone_id}}
+        pause_status: ${{"{"}}var.PAUSE_STATUS{{"}"}}
+      {{- end }}
+        
+      tasks:
+        - task_key: {{.task_1_name}}
+          notebook_task:
+            base_parameters: ${{"{"}}var.task_1_parameters{{"}"}}
+            notebook_path: {{.dab_path}}/{{.task_1_name}}
+            source: GIT
+          job_cluster_key: {{.job_cluster_key}}
+          libraries:
+            - maven:
+                coordinates: com.databricks.labs:overwatch_2.12:0.7.1.3
+            - maven:
+                coordinates: com.microsoft.azure:azure-eventhubs-spark_2.12:2.3.21
+          
+        {{- if ne .task_2_name "__unset__"}}
+        - task_key: {{.task_2_name}}
+          depends_on: 
+            - task_key: {{.task_1_name}}
+          notebook_task:
+            base_parameters: ${{"{"}}var.task_2_parameters{{"}"}}
+            notebook_path: {{.dab_path}}/{{.task_2_name}}
+            source: GIT
+          job_cluster_key: {{.job_cluster_key}}
+          libraries:
+            - maven:
+                coordinates: com.databricks.labs:overwatch_2.12:0.7.1.3
+            - maven:
+                coordinates: com.microsoft.azure:azure-eventhubs-spark_2.12:2.3.21
+        {{- end}}
+        
+        {{- if ne .task_3_name "__unset__"}}
+        - task_key: {{.task_3_name}}
+          depends_on: 
+            - task_key: {{.task_2_name}}
+          notebook_task:
+            base_parameters: ${{"{"}}var.task_3_parameters{{"}"}}
+            notebook_path: {{.dab_path}}/{{.task_3_name}}
+            source: GIT
+          job_cluster_key: {{.job_cluster_key}}
+          libraries:
+            - maven:
+                coordinates: com.databricks.labs:overwatch_2.12:0.7.1.3
+            - maven:
+                coordinates: com.microsoft.azure:azure-eventhubs-spark_2.12:2.3.21
+
+        {{- end }}
+      job_clusters:
+        - job_cluster_key: {{.job_cluster_key}}
+          new_cluster:
+            cluster_name: ""
+            spark_version: {{.spark_version}}
+            aws_attributes:
+              first_on_demand: 1
+              availability: ON_DEMAND
+              spot_bid_price_percent: 100
+            node_type_id: {{.node_type_id}}
+            custom_tags:
+              Owner: Zeb
+            spark_env_vars:
+              PYSPARK_PYTHON: /databricks/python3/bin/python3
+            data_security_mode: DATA_SECURITY_MODE_DEDICATED
+            runtime_engine: STANDARD
+            kind: CLASSIC_PREVIEW
+            is_single_node: false
+            autoscale:
+              min_workers: 2
+              max_workers: 3
+      tags:
+        Owner: Zeb
+      queue:
+        enabled: true

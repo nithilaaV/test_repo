@@ -1,0 +1,24 @@
+name: Destroy DAB in Development
+
+on:
+  workflow_dispatch:
+    inputs:
+      DAB_PATH:
+        description: Path to the DAB folder to destroy
+        required: true
+  
+jobs:
+  destroy-dab:
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/destroy_dab
+        env:
+          ENV: development
+          BUNDLE_VAR_GIT_BRANCH: ${{ github.ref_name }}
+          BUNDLE_VAR_PAUSE_STATUS: PAUSED
+        with:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_SVC_DATABRICKS_MLOPS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_SVC_DATABRICKS_MLOPS_CLIENT_SECRET }}

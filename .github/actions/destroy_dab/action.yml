@@ -1,0 +1,34 @@
+name: Destroys DAB
+description: Action that destroys a Databricks Asset Bundle
+
+inputs:
+  DATABRICKS_CLIENT_ID:
+    description: Databricks client ID
+    required: true
+  DATABRICKS_CLIENT_SECRET:
+    description: Databricks client secret
+    required: true
+  DATABRICKS_HOST:
+    description: Databricks host URL
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install Databricks CLI
+      uses: databricks/setup-cli@main
+
+    - name: Destroy DAB
+      shell: bash
+      run: |
+        echo "Destroying DAB contained within ${{ github.event.inputs.dab_path }}"
+        cd ${{ github.event.inputs.dab_path }}
+        databricks bundle destroy \
+          --target $ENV \
+          --var "GIT_BRANCH=$BUNDLE_VAR_GIT_BRANCH" \
+          --var "PAUSE_STATUS=$BUNDLE_VAR_PAUSE_STATUS" \
+          --auto-approve
+      env:
+        DATABRICKS_HOST: ${{ inputs.DATABRICKS_HOST }}
+        DATABRICKS_CLIENT_ID: ${{ inputs.DATABRICKS_CLIENT_ID }}
+        DATABRICKS_CLIENT_SECRET: ${{ inputs.DATABRICKS_CLIENT_SECRET }}
